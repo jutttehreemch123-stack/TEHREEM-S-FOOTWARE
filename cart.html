@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart - Tehreem's Footwear</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Montserrat',sans-serif;background:#fbf9f6}
+header{background:maroon;padding:18px 6%;display:flex;justify-content:space-between;align-items:center}
+header a{color:#fff;text-decoration:none;font-weight:600;font-size:13px;letter-spacing:1px}
+.wrap{max-width:800px;margin:30px auto;padding:0 18px}
+.card{background:#fff;padding:30px;border-radius:14px;box-shadow:0 8px 25px rgba(0,0,0,.06)}
+.card h1{font-size:22px;margin-bottom:18px}
+.item{display:flex;gap:14px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.item img{width:70px;height:70px;object-fit:cover;border-radius:10px}
+.item b{font-size:13px}
+.item small{color:#888}
+.remove{margin-left:auto;color:#d33;background:none;border:none;cursor:pointer}
+.total{font-weight:700;font-size:18px;margin:18px 0 5px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin-top:12px;background:#fdfaf7;outline:none}
+.order-btn{width:100%;padding:15px;background:#111;color:#fff;border:none;border-radius:10px;margin-top:18px;font-weight:bold;cursor:pointer;letter-spacing:1px}
+.back{display:inline-block;margin-bottom:15px;color:#111;text-decoration:none;font-size:13px;font-weight:600}
+.empty{text-align:center;color:#999;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html">← CONTINUE SHOPPING</a>
+<a href="index.html">TEHREEM'S FOOTWEAR</a>
+</header>
+
+<div class="wrap">
+<div class="card">
+<a class="back" href="index.html">← Back to Shop</a>
+<h1>Your Cart</h1>
+<div id="cartList"></div>
+<div class="total" id="totalText"></div>
+
+<input id="cName" placeholder="Apna Naam *">
+<input id="cPhone" placeholder="Phone Number *">
+<input id="cEmail" placeholder="Email">
+<textarea id="cAddress" placeholder="Poora Address *"></textarea>
+<select id="cPay"><option>Cash on Delivery (COD)</option><option>Bank Transfer</option></select>
+
+<button class="order-btn" onclick="placeOrder()">PLACE ORDER →</button>
+<p id="msg" style="text-align:center;color:green;margin-top:12px;font-size:13px"></p>
+</div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('tehreem_cart') || '[]');
+function showCart(){
+  let box = document.getElementById('cartList');
+  if(cart.length===0){ box.innerHTML='<div class="empty">Cart khali hai. Pehle Shop se koi joota add karo.</div>'; document.getElementById('totalText').textContent=''; return; }
+  box.innerHTML='';
+  cart.forEach((c,i)=>{
+    box.innerHTML += `<div class="item"><img src="${c.img}" onerror="this.src='https://via.placeholder.com/70'"><div><b>${c.name}</b><br><small>Rs. ${c.price} • Sizes: ${c.sizes||''}</small></div><button class="remove" onclick="removeItem(${i})">Remove ✕</button></div>`;
+  });
+  let total = cart.reduce((s,x)=>s+Number(x.price),0);
+  document.getElementById('totalText').textContent = 'Total: Rs. ' + total.toLocaleString();
+}
+function removeItem(i){ cart.splice(i,1); localStorage.setItem('tehreem_cart', JSON.stringify(cart)); showCart(); }
+function placeOrder(){
+  let name=document.getElementById('cName').value.trim();
+  let phone=document.getElementById('cPhone').value.trim();
+  let email=document.getElementById('cEmail').value.trim();
+  let address=document.getElementById('cAddress').value.trim();
+  let pay=document.getElementById('cPay').value;
+  if(!name||!phone||!address){ alert('Naam, Phone aur Address zaroori hai!'); return; }
+  if(cart.length===0){ alert('Cart khali hai!'); return; }
+  let total = cart.reduce((s,x)=>s+Number(x.price),0);
+  let orders = JSON.parse(localStorage.getItem('tehreem_orders') || '[]');
+  orders.push({id:'TF-'+Math.floor(1000+Math.random()*9000), date:new Date().toLocaleString(), name, phone, email, address, items:cart.map(c=>c.name+' x 1').join(', '), payment:pay, total:total, status:'Pending'});
+  localStorage.setItem('tehreem_orders', JSON.stringify(orders));
+  localStorage.removeItem('tehreem_cart'); cart=[];
+  document.getElementById('msg').textContent = 'Order mil gaya! Shukriya '+name+'. Hum jald rabta karenge.';
+  showCart();
+  setTimeout(()=>{ location.href='index.html'; }, 2000);
+}
+showCart();
+</script>
+</body>
+</html>

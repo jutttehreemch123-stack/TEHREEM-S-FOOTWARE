@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tehreem's Footwear — Order Management</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fbf9f6;font-family:Arial,sans-serif;color:#222}
+.wrap{max-width:1150px;margin:0 auto;padding:22px 18px}
+.top{background:#fff;padding:22px 26px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.top h1{font-family:Georgia,serif;font-size:20px;letter-spacing:1px}
+.top div{display:flex;gap:10px}
+.btn{padding:10px 18px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12px}
+.btn-dark{background:#111;color:#fff;border:1px solid #111}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+@media(max-width:750px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.stat small{font-size:11px;letter-spacing:1.5px;color:#999}
+.stat b{font-size:28px;display:block;margin-top:10px;font-family:Georgia,serif}
+.card{background:#fff;padding:26px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.04);margin-bottom:18px}
+.card h2{font-family:Georgia,serif;font-size:18px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:850px}
+th{text-align:left;font-size:11px;letter-spacing:1px;color:#999;padding:12px 10px;border-bottom:1px solid #eee}
+td{padding:14px 10px;border-bottom:1px solid #f5f0ea;vertical-align:top;line-height:1.5}
+.badge{background:#fff3cd;color:#7a6200;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:bold}
+.badge.green{background:#d4edda;color:#155724}
+.link{color:#3b6fd4;font-size:12px;text-decoration:none}
+.del{color:#d33;background:none;border:none;cursor:pointer;font-size:12px;margin-top:8px}
+select{padding:7px 8px;border:1px solid #ddd;border-radius:6px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:750px){.grid{grid-template-columns:1fr 1fr}}
+label{font-size:11px;letter-spacing:.5px;color:#555;display:block;margin-bottom:6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fdfaf7;outline:none;font-size:13px}
+textarea{min-height:100px}
+.publish{background:#111;color:#fff;border:none;padding:13px 24px;border-radius:8px;cursor:pointer;font-weight:bold;margin-top:18px}
+.prod{display:flex;gap:12px;align-items:center;border:1px solid #eee;padding:10px;border-radius:10px;margin-top:10px}
+.prod img{width:65px;height:65px;object-fit:cover;border-radius:8px}
+.empty{color:#999;text-align:center;padding:18px;font-size:13px}
+</style>
+</head>
+<body>
+<script>if(sessionStorage.getItem('adminLoggedIn')!=='true'){location.href='login.html'}</script>
+<div class="wrap">
+
+<div class="top">
+<h1>TEHREEM'S FOOTWEAR — ORDER MANAGEMENT</h1>
+<div><button class="btn" onclick="location.href='index.html'">VIEW STOREFRONT</button><button class="btn" onclick="logout()">LOGOUT</button></div>
+</div>
+
+<div class="stats">
+<div class="stat"><small>TOTAL ORDERS</small><b id="totalOrders">0</b></div>
+<div class="stat"><small>PENDING VERIFICATION</small><b id="pendingCount">0</b></div>
+<div class="stat"><small>PREPAID (BANK TRANSFER)</small><b id="prepaid">0</b></div>
+<div class="stat"><small>TOTAL REVENUE</small><b id="revenue">Rs. 0.00</b></div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>CUSTOMER ORDERS</h2><select id="filter" onchange="renderOrders()"><option value="All">All Orders</option><option value="Pending">Pending</option><option value="Confirmed">Confirmed</option><option value="Delivered">Delivered</option></select></div>
+<div style="overflow-x:auto">
+<table><thead><tr><th>ORDER ID & DATE</th><th>CUSTOMER & ADDRESS</th><th>ORDERED SHOES</th><th>PAYMENT & PROOF</th><th>TOTAL</th><th>STATUS & ACTIONS</th></tr></thead><tbody id="ordersBody"></tbody></table>
+</div><div id="noOrders" class="empty">Abhi koi order nahi aaya.</div>
+</div>
+
+<div class="card">
+<h2>ADD NEW SHOE TO BOUTIQUE</h2>
+<div class="grid">
+<div><label>SHOE TITLE *</label><input id="sTitle" placeholder="e.g. Royal Edit - Peach Heel"></div>
+<div><label>PRICE (PKR) *</label><input id="sPrice" type="number" placeholder="e.g. 3500"></div>
+<div><label>OLD PRICE (OPTIONAL)</label><input id="sOld" type="number" placeholder="e.g. 4000"></div>
+<div><label>AVAILABLE SIZES *</label><input id="sSizes" placeholder="e.g. 36, 37, 38, 39, 40"></div>
+<div><label>CATEGORY TAGS *</label><input id="sCat" placeholder="e.g. fancy party heel"></div>
+<div><label>BADGE LABEL (OPTIONAL)</label><input id="sBadge" placeholder="e.g. NEW or SOLD OUT"></div>
+<div><label>UPLOAD PHOTO *</label><input type="file" id="sPhoto" accept="image/*"></div>
+<div><label>STOCK</label><select id="sStock"><option>In Stock</option><option>Out of Stock</option></select></div>
+</div>
+<label style="margin-top:16px">FABRIC & CARE DETAIL (ONE DETAIL PER LINE) *</label>
+<textarea id="sDesc" placeholder="Material: Pure Leather&#10;Heel: Block Heel&#10;Care: Dry clean recommended"></textarea>
+<button class="publish" onclick="publishShoe()">+ PUBLISH SHOE TO STORE</button>
+</div>
+
+<div class="card"><h2>ADMIN-ADDED SHOES</h2><div id="productsList"></div></div>
+
+</div>
+<script>
+let orders=JSON.parse(localStorage.getItem('tehreem_orders')||'[]');
+let products=JSON.parse(localStorage.getItem('tehreem_products')||'[]');
+function renderOrders(){
+let f=document.getElementById('filter').value;
+let list=orders.filter(o=>f==='All'||o.status===f);
+document.getElementById('totalOrders').textContent=orders.length;
+document.getElementById('pendingCount').textContent=orders.filter(o=>o.status==='Pending').length;
+document.getElementById('prepaid').textContent=orders.filter(o=>o.payment&&o.payment.includes('Bank')).length;
+document.getElementById('revenue').textContent='Rs. '+orders.reduce((s,o)=>s+(Number(o.total)||0),0).toLocaleString()+'.00';
+let tb=document.getElementById('ordersBody');
+document.getElementById('noOrders').style.display=list.length?'none':'block';
+tb.innerHTML='';
+list.forEach((o)=>{
+let idx=orders.indexOf(o);
+tb.innerHTML+=`<tr><td><b>${o.id}</b><br><small>${o.date}</small></td><td><b>${o.name}</b><br><small>${o.phone}<br>${o.email||''}<br>${o.address}</small><br><a class="link" href="mailto:${o.email}">Confirm on Email</a></td><td>${o.items}</td><td>${o.payment}<br><small>${o.proof||''}</small></td><td><b>Rs. ${o.total}</b></td><td><span class="badge ${o.status!=='Pending'?'green':''}">${o.status.toUpperCase()}</span><br><select onchange="changeStatus(${idx},this.value)"><option ${o.status==='Pending'?'selected':''}>Pending</option><option ${o.status==='Confirmed'?'selected':''}>Confirmed</option><option ${o.status==='Delivered'?'selected':''}>Delivered</option></select><button class="del" onclick="delOrder(${idx})">Delete Order</button></td></tr>`;
+});
+}
+function changeStatus(i,v){orders[i].status=v;localStorage.setItem('tehreem_orders',JSON.stringify(orders));renderOrders();}
+function delOrder(i){if(confirm('Delete this order?')){orders.splice(i,1);localStorage.setItem('tehreem_orders',JSON.stringify(orders));renderOrders();}}
+function renderProducts(){
+let box=document.getElementById('productsList');
+if(!products.length){box.innerHTML='<div class="empty">No custom shoes yet. Use the form above to publish new products.</div>';return;}
+box.innerHTML='';
+products.forEach((p,i)=>{box.innerHTML+=`<div class="prod"><img src="${p.img}"><div><b>${p.name}</b><br><small>Rs. ${p.price} • ${p.cat} • ${p.sizes||''}</small></div><button class="del" style="margin-left:auto" onclick="delProd(${i})">Delete</button></div>`});
+}
+function delProd(i){if(confirm('Delete?')){products.splice(i,1);localStorage.setItem('tehreem_products',JSON.stringify(products));renderProducts();}}
+let photoData='';
+document.getElementById('sPhoto').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>photoData=ev.target.result;r.readAsDataURL(f);});
+function publishShoe(){
+let name=document.getElementById('sTitle').value.trim();
+let price=document.getElementById('sPrice').value.trim();
+let cat=document.getElementById('sCat').value.trim()||'All';
+if(!name||!price||!photoData){alert('Title, Price aur Photo zaroori hai!');return;}
+products.push({name,price,cat,img:photoData,sizes:document.getElementById('sSizes').value,desc:document.getElementById('sDesc').value,badge:document.getElementById('sBadge').value,old:document.getElementById('sOld').value});
+localStorage.setItem('tehreem_products',JSON.stringify(products));
+photoData='';document.getElementById('sTitle').value='';document.getElementById('sPrice').value='';document.getElementById('sPhoto').value='';
+renderProducts();alert('Shoe Store par publish ho gaya!');
+}
+function logout(){sessionStorage.removeItem('adminLoggedIn');location.href='login.html';}
+renderOrders();renderProducts();
+</script>
+</body>
+</html>

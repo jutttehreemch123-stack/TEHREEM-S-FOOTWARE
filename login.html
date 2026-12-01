@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tehreem's Footwear - Admin Login</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Georgia',serif}
+  body{
+    min-height:100vh;
+    background:#f9f3ee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .card{
+    background:#fff;
+    width:100%;
+    max-width:420px;
+    padding:45px 35px 35px;
+    border-radius:18px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.08);
+    text-align:center;
+  }
+  .logo{
+    width:70px;height:70px;
+    background:#f9f3ee;
+    border:1px solid #e8d5c4;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;
+    margin:0 auto 18px;
+  }
+  h1{
+    font-size:24px;
+    letter-spacing:3px;
+    color:#2b2b2b;
+    font-weight:600;
+  }
+  .sub{
+    font-size:12px;
+    letter-spacing:2px;
+    color:#a67c5b;
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+  .line{height:1px;background:#eee;margin:25px 0}
+  h2{font-size:19px;color:#333;margin-bottom:6px}
+  p{font-size:13px;color:#888;margin-bottom:22px;line-height:1.5}
+  label{
+    display:block;text-align:left;
+    font-size:12px;letter-spacing:1px;
+    color:#555;margin-bottom:8px;
+    font-family:Arial,sans-serif;
+  }
+  input{
+    width:100%;
+    padding:14px 15px;
+    border:1px solid #e5d5c5;
+    border-radius:10px;
+    font-size:15px;
+    outline:none;
+    background:#fdfaf7;
+    font-family:Arial,sans-serif;
+  }
+  input:focus{border-color:#c9a68a;background:#fff}
+  button{
+    width:100%;
+    margin-top:18px;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#2b2b2b;
+    color:#fff;
+    font-size:14px;
+    letter-spacing:1px;
+    cursor:pointer;
+    font-family:Arial,sans-serif;
+    font-weight:bold;
+  }
+  button:hover{background:#000}
+  .back{
+    display:block;margin-top:18px;
+    font-size:13px;color:#a67c5b;
+    text-decoration:none;
+    font-family:Arial,sans-serif;
+  }
+  #msg{color:red;font-size:13px;margin-top:10px;display:none;font-family:Arial,sans-serif}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">👠</div>
+  <h1>TEHREEM'S FOOTWEAR</h1>
+  <div class="sub">Boutique Admin Portal</div>
+  <div class="line"></div>
+  <h2>Welcome Back</h2>
+  <p>Enter password to manage orders</p>
+
+  <label>ENTER ADMIN PASSWORD</label>
+  <input type="password" id="pass" placeholder="Enter your password">
+  <div id="msg">Galat password hai, dobara try karo!</div>
+  <button onclick="login()">UNLOCK DASHBOARD →</button>
+  <a class="back" href="index.html">← Back to Website</a>
+</div>
+
+<script>
+function login(){
+  var p = document.getElementById('pass').value;
+  // YAHAN APNA PASSWORD LIKHO
+  var correctPassword = "tehreem123";
+
+  if(p === correctPassword){
+    sessionStorage.setItem('adminLoggedIn','true');
+    window.location.href = 'admin.html';
+  } else {
+    document.getElementById('msg').style.display = 'block';
+  }
+}
+document.getElementById('pass').addEventListener('keypress', function(e){
+  if(e.key === 'Enter'){ login(); }
+});
+</script>
+
+</body>
+</html>
